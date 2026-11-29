@@ -1,5 +1,27 @@
 [
  {
+  "date": "2026-11-29",
+  "companies": [
+   "hydrogen"
+  ],
+  "tone": "pos",
+  "intl": false,
+  "title": "국민성장펀드, HD하이드로젠 연료전지 셀·스택 양산에 4,000억원 직접투자 승인",
+  "source": "조선일보 · 아시아경제",
+  "url": "https://www.chosun.com/economy/stock-finance/2026/11/29/XOE765V5BVABVFZSHVGRGKOVJA/"
+ },
+ {
+  "date": "2026-11-29",
+  "companies": [
+   "oilbank"
+  ],
+  "tone": "neu",
+  "intl": false,
+  "title": "최고가격제 1차 손실보전금 '1조원 수준'…정산위, 상여금·브랜드 사용료 원가서 제외(업계 추산 3.6조)",
+  "source": "경향신문 · 머니투데이",
+  "url": "https://www.khan.co.kr/article/202611291702001"
+ },
+ {
   "date": "2026-11-27",
   "companies": [
    "hl"
@@ -9,6 +31,17 @@
   "title": "나이스신평, 롯데케미칼 신용등급 AA-→A+ 하향…\"영업적자 장기화\", H&L 출범 효과는 제한적",
   "source": "비즈니스포스트",
   "url": "https://www.businesspost.co.kr/BP?command=article_view&num=453155"
+ },
+ {
+  "date": "2026-11-27",
+  "companies": [
+   "oilbank"
+  ],
+  "tone": "neg",
+  "intl": false,
+  "title": "정유 담합 형사재판 2차 증인신문…SK에너지 전 팀장 \"오일뱅크 가격정보 입금가에 반영\" 인정, 쟁점은 '합의 여부'",
+  "source": "투데이신문",
+  "url": "https://www.ntoday.co.kr/news/articleView.html?idxno=131191"
  },
  {
   "date": "2026-11-26",
