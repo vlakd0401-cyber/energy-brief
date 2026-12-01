@@ -1,5 +1,16 @@
 [
  {
+  "date": "2026-12-01",
+  "companies": [
+   "oilbank"
+  ],
+  "tone": "neg",
+  "intl": false,
+  "title": "공정위 정유 담합 심의 내년으로…SK에너지·HD현대오일뱅크, 의견서 제출 기한(12/2) 연장 요청",
+  "source": "뉴스핌",
+  "url": "https://www.newspim.com/news/view/20261130000781"
+ },
+ {
   "date": "2026-11-30",
   "companies": [
    "hydrogen"

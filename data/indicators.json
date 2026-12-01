@@ -1,5 +1,5 @@
 {
- "asOf": "2026-11-30 07:55 (KST)",
+ "asOf": "2026-12-01 10:55 (KST)",
  "items": [
   {
    "group": "공통",
@@ -54,61 +54,61 @@
   {
    "group": "정유·화학",
    "label": "브렌트",
-   "value": "95.44",
+   "value": "95.66",
    "unit": "$/bbl",
-   "change": "1.13",
-   "dir": "down",
-   "asOf": "11/27",
+   "change": "0.22",
+   "dir": "up",
+   "asOf": "11/30",
    "source": "한국석유공사"
   },
   {
    "group": "정유·화학",
    "label": "WTI",
-   "value": "83.08",
+   "value": "82.40",
    "unit": "$/bbl",
-   "change": "0.60",
+   "change": "0.68",
    "dir": "down",
-   "asOf": "11/27",
+   "asOf": "11/30",
    "source": "한국석유공사"
   },
   {
    "group": "정유·화학",
    "label": "두바이",
-   "value": "89.00",
+   "value": "88.10",
    "unit": "$/bbl",
-   "change": "2.00",
-   "dir": "up",
-   "asOf": "11/27",
+   "change": "0.90",
+   "dir": "down",
+   "asOf": "11/30",
    "source": "한국석유공사(오피넷)"
   },
   {
    "group": "정유·화학",
    "label": "싱가포르 정제마진(추정)",
-   "value": "20.74",
+   "value": "20.59",
    "unit": "$/bbl",
-   "change": "0.36",
-   "dir": "up",
-   "asOf": "11/27",
+   "change": "0.15",
+   "dir": "down",
+   "asOf": "11/30",
    "source": "페트로넷·오피넷 자체 계산"
   },
   {
    "group": "정유·화학",
    "label": "경유 크랙",
-   "value": "50.09",
+   "value": "48.31",
    "unit": "$/bbl",
-   "change": "1.27",
-   "dir": "up",
-   "asOf": "11/27",
+   "change": "1.78",
+   "dir": "down",
+   "asOf": "11/30",
    "source": "페트로넷·오피넷 자체 계산"
   },
   {
    "group": "정유·화학",
    "label": "휘발유 크랙",
-   "value": "1.78",
+   "value": "4.09",
    "unit": "$/bbl",
-   "change": "0.24",
+   "change": "2.31",
    "dir": "up",
-   "asOf": "11/27",
+   "asOf": "11/30",
    "source": "페트로넷·오피넷 자체 계산"
   },
   {
