@@ -11,6 +11,17 @@
   "url": "https://www.newspim.com/news/view/20261130000781"
  },
  {
+  "date": "2026-12-01",
+  "companies": [
+   "oilbank"
+  ],
+  "tone": "neu",
+  "intl": false,
+  "title": "최고가격제 2분기 손실보전액 1조674억원 확정…정유 5개사 대상, 업체별 금액 비공개",
+  "source": "뉴시안",
+  "url": "https://www.newsian.co.kr/news/articleView.html?idxno=102410"
+ },
+ {
   "date": "2026-11-30",
   "companies": [
    "hydrogen"
@@ -20,6 +31,17 @@
   "title": "HD하이드로젠, 국민성장펀드 수소 분야 첫 투자 대상 선정…4,000억원 RCPS 발행",
   "source": "아시아경제",
   "url": "https://view.asiae.co.kr/article/2026113014363968489"
+ },
+ {
+  "date": "2026-11-30",
+  "companies": [
+   "hydrogen"
+  ],
+  "tone": "pos",
+  "intl": false,
+  "title": "HD하이드로젠, 4,000억원 투자 유치로 기업가치 2조2,000억원 평가",
+  "source": "딜사이트",
+  "url": "https://dealsite.co.kr/articles/173737"
  },
  {
   "date": "2026-11-29",

@@ -1,14 +1,14 @@
 {
- "asOf": "2026-12-01 10:55 (KST)",
+ "asOf": "2026-12-01 17:55 (KST)",
  "items": [
   {
    "group": "공통",
    "label": "원/달러",
-   "value": "1,333.0",
+   "value": "1,327.0",
    "unit": "원",
-   "change": "2.3원",
-   "dir": "down",
-   "asOf": "11/28",
+   "change": "1.6원",
+   "dir": "up",
+   "asOf": "12/01",
    "source": "Yahoo Finance"
   },
   {
@@ -34,22 +34,22 @@
   {
    "group": "공통",
    "label": "美 국채 10년",
-   "value": "4.85",
+   "value": "4.92",
    "unit": "%",
-   "change": "0.06%p",
+   "change": "0.01%p",
    "dir": "down",
-   "asOf": "11/25",
-   "source": "美 국채시장"
+   "asOf": "11/30",
+   "source": "Yahoo Finance(^TNX)"
   },
   {
    "group": "공통",
    "label": "국고채 3년",
-   "value": "3.583",
+   "value": "3.693",
    "unit": "%",
-   "change": "0.057%p",
-   "dir": "down",
-   "asOf": "11/25",
-   "source": "서울 채권시장"
+   "change": "0.019%p",
+   "dir": "up",
+   "asOf": "12/01",
+   "source": "서울 채권시장(연합뉴스)"
   },
   {
    "group": "정유·화학",
