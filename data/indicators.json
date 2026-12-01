@@ -1,14 +1,14 @@
 {
- "asOf": "2026-12-01 17:55 (KST)",
+ "asOf": "2026-12-02 07:55 (KST)",
  "items": [
   {
    "group": "공통",
    "label": "원/달러",
    "value": "1,327.0",
    "unit": "원",
-   "change": "1.6원",
-   "dir": "up",
-   "asOf": "12/01",
+   "change": "0.0원",
+   "dir": "flat",
+   "asOf": "12/02 07:50",
    "source": "Yahoo Finance"
   },
   {
@@ -34,11 +34,11 @@
   {
    "group": "공통",
    "label": "美 국채 10년",
-   "value": "4.92",
+   "value": "5.05",
    "unit": "%",
-   "change": "0.01%p",
-   "dir": "down",
-   "asOf": "11/30",
+   "change": "0.13%p",
+   "dir": "up",
+   "asOf": "12/01",
    "source": "Yahoo Finance(^TNX)"
   },
   {
