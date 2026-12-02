@@ -1,17 +1,17 @@
 {
- "updated": "12/02 11:00 기준",
+ "updated": "12/03 08:00 기준",
  "items": [
+  {
+   "category": "oilbank",
+   "text": "국회, 최고가격제 내년 1분기 연장분 손실보전 1조원 증액 의결"
+  },
   {
    "category": "electric",
    "text": "美 하원, 전력망 인허가 개혁법(BAAJA) 가결…트럼프 서명만 남아"
   },
   {
-   "category": "common",
-   "text": "이란 \"호르무즈 유조선 3척 기뢰 피격\" 주장…브렌트 4.8% 급등"
-  },
-  {
-   "category": "oilbank",
-   "text": "최고가격제 2분기 손실보전액 1조674억 확정…업계 추산의 3분의 1"
+   "category": "electric",
+   "text": "ABB·지멘스에너지 등 글로벌 대형사 증설·M&A 가속"
   }
  ]
 }
