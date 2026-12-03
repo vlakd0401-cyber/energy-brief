@@ -1,5 +1,16 @@
 [
  {
+  "date": "2026-12-03",
+  "company": "ls",
+  "client": "Bloom Energy",
+  "region": "미국",
+  "product": "직류·고저압 배전반, 변압기(연료전지 현장발전용)",
+  "amount": "$500M",
+  "note": "2025년 4월~2026년 10월 누적 수주액(회사 발표)",
+  "source": "이코노미뉴스(회사 발표)",
+  "url": "https://www.1conomynews.co.kr/news/articleView.html?idxno=51822"
+ },
+ {
   "date": "2026-11-03",
   "company": "gev",
   "client": "Power Grid(인도 국영 송전사)",
