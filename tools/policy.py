@@ -8,6 +8,7 @@
 확인처(모두 API 키 불필요)
   - 美 하원 본회의 주간 법안(docs.house.gov billsthisweek, 이번 주·다음 주)
   - 美 상원 본회의 활동(senate.gov floor_activity)
+  - Congress.gov API 최근 발의·갱신 법안(키는 환경의 네트워크 비밀값으로 프록시가 주입)
   - GovInfo 새 법안 원문 RSS(발의 법안 텍스트가 게시되면 표시)
   - Federal Register(DOE·FERC·상무부 BIS/ITA·재무부 IRS·USTR·EPA)
   - 보도자료 목록: 하원 세입위·에너지상무위, 상원 재무위, 백악관 대통령 조치, USTR, DOE, 산업통상부
@@ -78,6 +79,32 @@ def govinfo_bills(days):
     return out
 
 
+def congress_bills(days):
+    """Congress.gov API: 최근 갱신된 법안 중 에너지 관련 제목(발의 직후 포착). 키는 프록시가 헤더로 넣어 줌(없으면 건너뜀)."""
+    since = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=days)).strftime("%Y-%m-%dT00:00:00Z")
+    out = []
+    for offset in (0, 250):
+        t = get(f"https://api.congress.gov/v3/bill?format=json&limit=250&offset={offset}&sort=updateDate+desc&fromDateTime={since}")
+        try:
+            j = json.loads(t)
+        except ValueError:
+            break
+        if "error" in j:
+            out.append(("Congress.gov", "API 키가 없거나 올바르지 않아 건너뜀(" + j["error"].get("code", "") + ")", "https://api.congress.gov/sign-up/"))
+            break
+        bills = j.get("bills", [])
+        for b in bills:
+            title = b.get("title", "")
+            if EN_RE.search(title):
+                act = (b.get("latestAction") or {})
+                num = f"{b.get('type','')}.{b.get('number','')}"
+                url = f"https://www.congress.gov/bill/{b.get('congress')}th-congress/{'house' if b.get('originChamber')=='House' else 'senate'}-bill/{b.get('number')}"
+                out.append(("Congress.gov 법안", f"{num} {title} — {act.get('actionDate','')} {act.get('text','')[:120]}", url))
+        if len(bills) < 250:
+            break
+    return out
+
+
 AGENCIES = ["energy-department", "federal-energy-regulatory-commission", "industry-and-security-bureau",
             "international-trade-administration", "internal-revenue-service", "trade-representative-office-of-united-states",
             "environmental-protection-agency"]
@@ -145,7 +172,7 @@ def main():
     except Exception:
         seen = set()
     new_seen = set(seen)
-    for name, fn in [("의회 일정", house_floor), ("의회 일정", senate_floor), ("새 법안", govinfo_bills),
+    for name, fn in [("의회 일정", house_floor), ("의회 일정", senate_floor), ("새 법안", congress_bills), ("새 법안", govinfo_bills),
                      ("규정·고시", federal_register), ("보도자료·업계", pages)]:
         try:
             rows = fn(days)
@@ -158,7 +185,8 @@ def main():
             for src, title, url in fresh:
                 print(f"- [{src}] {title}\n    {url}")
         for r in rows:
-            new_seen.add(r[0] + "|" + r[1])
+            if not r[1].startswith("API 키"):
+                new_seen.add(r[0] + "|" + r[1])
     json.dump(sorted(new_seen)[-3000:], open(SEEN, "w"), ensure_ascii=False, indent=0)
 
 
