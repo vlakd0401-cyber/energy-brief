@@ -10,7 +10,7 @@
   - 美 상원 본회의 활동(senate.gov floor_activity)
   - Congress.gov API 최근 발의·갱신 법안(키는 환경의 네트워크 비밀값으로 프록시가 주입)
   - GovInfo 새 법안 원문 RSS(발의 법안 텍스트가 게시되면 표시)
-  - Federal Register(DOE·FERC·상무부 BIS/ITA·재무부 IRS·USTR·EPA)
+  - Federal Register 사전공개(public inspection)·정식 게재(DOE·FERC·상무부 BIS/ITA·재무부 IRS·USTR·EPA)
   - 보도자료 목록: 하원 세입위·에너지상무위, 상원 재무위, 백악관 대통령 조치, USTR, DOE, 산업통상부
   - 업계 단체: NEMA, ACP(American Clean Power), FCHEA(수소·연료전지)
 이미 본 항목은 data/policy_seen.json 에 저장해 다음 회차에 반복하지 않는다(사이트에는 표시되지 않음).
@@ -105,6 +105,26 @@ def congress_bills(days):
     return out
 
 
+def fr_public_inspection(days):
+    """연방관보 사전공개(정식 게재 2~5일 전): 시행 세칙·관세 조치가 기사보다 먼저 나오는 곳."""
+    out = []
+    for k in range(min(days, 4) + 1):
+        day = (dt.date.today() - dt.timedelta(days=k)).isoformat()
+        t = get("https://www.federalregister.gov/api/v1/public-inspection-documents.json?conditions%5Bavailable_on%5D=" + day)
+        try:
+            res = json.loads(t).get("results", [])
+        except ValueError:
+            continue
+        for d in res:
+            ags = " ".join(a.get("name", "") for a in d.get("agencies", []))
+            title = d.get("title", "")
+            if not re.search(r"Energy|Industry and Security|International Trade|Trade Representative|Internal Revenue|Environmental Protection|Executive Office", ags):
+                continue
+            if re.search(r"transformer|switchgear|electrical steel|grid|transmission|45X|48C|45V|solar|polysilicon|hydrogen|fuel cell|petroleum|refin|tariff|232|301|Harmonized Tariff|Proclamation|critical mineral|battery|interconnection|data center", title, re.I):
+                out.append((f"연방관보 사전공개({day}) · {ags[:60]}", title, d.get("html_url") or d.get("pdf_url", "")))
+    return out
+
+
 AGENCIES = ["energy-department", "federal-energy-regulatory-commission", "industry-and-security-bureau",
             "international-trade-administration", "internal-revenue-service", "trade-representative-office-of-united-states",
             "environmental-protection-agency"]
@@ -173,7 +193,7 @@ def main():
         seen = set()
     new_seen = set(seen)
     for name, fn in [("의회 일정", house_floor), ("의회 일정", senate_floor), ("새 법안", congress_bills), ("새 법안", govinfo_bills),
-                     ("규정·고시", federal_register), ("보도자료·업계", pages)]:
+                     ("규정·고시", fr_public_inspection), ("규정·고시", federal_register), ("보도자료·업계", pages)]:
         try:
             rows = fn(days)
         except Exception as e:
