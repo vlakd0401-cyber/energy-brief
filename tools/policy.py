@@ -1,0 +1,166 @@
+#!/usr/bin/env python3
+"""정책 1차 자료 점검: 기사가 나오기 전에 법안·규정·의회 일정·보도자료를 먼저 잡는다.
+
+사용: python3 tools/policy.py [--days 3] [--all]
+  --days N : 최근 N일 자료만(기본 3)
+  --all    : 이미 본 항목도 다시 표시
+
+확인처(모두 API 키 불필요)
+  - 美 하원 본회의 주간 법안(docs.house.gov billsthisweek, 이번 주·다음 주)
+  - 美 상원 본회의 활동(senate.gov floor_activity)
+  - GovInfo 새 법안 원문 RSS(발의 법안 텍스트가 게시되면 표시)
+  - Federal Register(DOE·FERC·상무부 BIS/ITA·재무부 IRS·USTR·EPA)
+  - 보도자료 목록: 하원 세입위·에너지상무위, 상원 재무위, 백악관 대통령 조치, USTR, DOE, 산업통상부
+  - 업계 단체: NEMA, ACP(American Clean Power), FCHEA(수소·연료전지)
+이미 본 항목은 data/policy_seen.json 에 저장해 다음 회차에 반복하지 않는다(사이트에는 표시되지 않음).
+"""
+import datetime as dt, html, json, os, re, subprocess, sys, urllib.parse
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SEEN = os.path.join(ROOT, "data", "policy_seen.json")
+UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124 Safari/537.36"
+
+EN = r"transformer|switchgear|electrical steel|\bgrid\b|transmission|permitting|\bFERC\b|45X|48C|45V|\bpower\b|electric|energy|solar|polysilicon|photovoltaic|hydrogen|fuel cell|refiner|petroleum|crude|gasoline|diesel|\boil\b|petrochemical|tariff|section 232|section 301|data center|critical mineral|battery|storage|utility|utilities|nuclear|natural gas|LNG"
+KO = r"석유|정유|최고가격|유가|전력|변압기|송전|전력망|수소|연료전지|태양광|재생에너지|석유화학|나프타|관세|통상|에너지|발전|데이터센터|ESS"
+EN_RE, KO_RE = re.compile(EN, re.I), re.compile(KO)
+
+
+def get(url, t=25):
+    r = subprocess.run(["curl", "-sL", "--max-time", str(t), "-A", UA, url], capture_output=True)
+    return r.stdout.decode("utf-8", "ignore")
+
+
+def clean(s):
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", s))).strip()
+
+
+def monday(d):
+    return d - dt.timedelta(days=d.weekday())
+
+
+def house_floor(_days):
+    out = []
+    today = dt.date.today()
+    for m in (monday(today), monday(today) + dt.timedelta(days=7)):
+        k = m.strftime("%Y%m%d")
+        t = get(f"https://docs.house.gov/billsthisweek/{k}/{k}.xml")
+        for num, title in re.findall(r"<legis-num>([^<]+)</legis-num>\s*<floor-text>([^<]+)", t):
+            title = clean(title)
+            # 주간 상정 법안은 기념·명명 법안만 빼고 전부 보여 준다(법안명에 에너지 단어가 없을 수 있음, 예: BAAJA)
+            if not re.search(r"Post Office|Gold Medal|Commemorative|Memorial|Medical Center|Library|designate the facility|Providing for consideration", title, re.I):
+                star = "★ " if EN_RE.search(title) or re.search(r"Affordab|Permit|Jobs Act|Tax|Infrastructure|Manufactur|Supply Chain|China", title, re.I) else ""
+                out.append(("美 하원 본회의(" + m.strftime("%m/%d") + " 주)", f"{star}{clean(num)} {title}", f"https://docs.house.gov/floor/Default.aspx?date={m.isoformat()}"))
+    return out
+
+
+def senate_floor(_days):
+    t = get("https://www.senate.gov/legislative/LIS/floor_activity/floor_activity.xml")
+    out = []
+    for item in re.findall(r"<(?:activity|item)[^>]*>(.*?)</(?:activity|item)>", t, re.S)[:80]:
+        s = clean(item)
+        if EN_RE.search(s):
+            out.append(("美 상원 본회의", s[:220], "https://www.senate.gov/legislative/floor_activity_pail.htm"))
+    return out
+
+
+def govinfo_bills(days):
+    t = get("https://www.govinfo.gov/rss/bills.xml")
+    out = []
+    lim = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None) - dt.timedelta(days=days + 4)  # GPO 게시는 발의보다 늦다
+    for title, link, pub in re.findall(r"<item>.*?<title>(.*?)</title>.*?<link>(.*?)</link>.*?<pubDate>(.*?)</pubDate>", t, re.S):
+        title = clean(title).replace("\xa0", " ")
+        try:
+            when = dt.datetime.strptime(pub.strip()[:25], "%a, %d %b %Y %H:%M:%S")
+        except ValueError:
+            when = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
+        if when >= lim and EN_RE.search(title):
+            out.append(("GovInfo 새 법안 원문", title, clean(link)))
+    return out
+
+
+AGENCIES = ["energy-department", "federal-energy-regulatory-commission", "industry-and-security-bureau",
+            "international-trade-administration", "internal-revenue-service", "trade-representative-office-of-united-states",
+            "environmental-protection-agency"]
+
+
+def federal_register(days):
+    since = (dt.date.today() - dt.timedelta(days=days)).isoformat()
+    q = [("order", "newest"), ("per_page", "100"), ("conditions[publication_date][gte]", since)] + [("conditions[agencies][]", a) for a in AGENCIES]
+    t = get("https://www.federalregister.gov/api/v1/documents.json?" + urllib.parse.urlencode(q))
+    out = []
+    try:
+        for d in json.loads(t).get("results", []):
+            title = d.get("title", "")
+            if re.search(r"transformer|switchgear|electrical steel|grid|transmission|45X|48C|45V|solar|polysilicon|hydrogen|fuel cell|petroleum|refin|tariff|232|301|critical mineral|battery|interconnection|reliability|data center", title, re.I):
+                ag = ", ".join(a.get("name", "") for a in d.get("agencies", [])[:2])
+                out.append((f"Federal Register · {d.get('type','')} · {ag}", f"{d.get('publication_date','')} {title}", d.get("html_url", "")))
+    except ValueError:
+        pass
+    return out
+
+
+PAGES = [
+    ("하원 세입위(조세)", "https://waysandmeans.house.gov/news/", EN_RE),
+    ("하원 에너지상무위", "https://energycommerce.house.gov/news/press-release", EN_RE),
+    ("상원 재무위", "https://www.finance.senate.gov/chairmans-news", EN_RE),
+    ("백악관 대통령 조치", "https://www.whitehouse.gov/presidential-actions/", EN_RE),
+    ("USTR 보도자료", "https://ustr.gov/about-us/policy-offices/press-office/press-releases", EN_RE),
+    ("美 에너지부(DOE)", "https://www.energy.gov/newsroom", EN_RE),
+    ("NEMA(전기제조업협회)", "https://www.nema.org/news", EN_RE),
+    ("ACP(American Clean Power)", "https://cleanpower.org/news/", EN_RE),
+    ("FCHEA(수소·연료전지)", "https://www.fchea.org/in-the-news", EN_RE),
+    ("산업통상부 보도자료", "https://www.motie.go.kr/kor/article/ATCL3f49a5a8c", KO_RE),
+]
+
+
+ITEM_RE = re.compile(r"/(20\d\d|news|press|media|statement|briefing|article|presidential-actions)/|ATCL|bbs|view|seq=", re.I)
+NAV_RE = re.compile(r"/(topics|priorities|learning-center|issue-areas|facts|resources|about-us/?$)|careerwebsite|makeitelectric", re.I)
+
+
+def pages(_days):
+    out = []
+    for label, url, rx in PAGES:
+        t = get(url)
+        seen = set()
+        for href, text in re.findall(r'<a[^>]+href="([^"#]+)"[^>]*>(.*?)</a>', t, re.S):
+            s = clean(text)
+            if not ITEM_RE.search(href) or NAV_RE.search(href):
+                continue
+            if not (20 <= len(s) <= 220) or s in seen or not rx.search(s):
+                continue
+            seen.add(s)
+            out.append((label, s, urllib.parse.urljoin(url, html.unescape(href))))
+            if len(seen) >= 8:
+                break
+    return out
+
+
+def main():
+    days = 3
+    if "--days" in sys.argv:
+        days = int(sys.argv[sys.argv.index("--days") + 1])
+    show_all = "--all" in sys.argv
+    try:
+        seen = set(json.load(open(SEEN)))
+    except Exception:
+        seen = set()
+    new_seen = set(seen)
+    for name, fn in [("의회 일정", house_floor), ("의회 일정", senate_floor), ("새 법안", govinfo_bills),
+                     ("규정·고시", federal_register), ("보도자료·업계", pages)]:
+        try:
+            rows = fn(days)
+        except Exception as e:
+            print(f"!! {name} 실패: {e}")
+            continue
+        fresh = [r for r in rows if show_all or (r[0] + "|" + r[1]) not in seen]
+        if fresh:
+            print(f"\n=== {name} ===")
+            for src, title, url in fresh:
+                print(f"- [{src}] {title}\n    {url}")
+        for r in rows:
+            new_seen.add(r[0] + "|" + r[1])
+    json.dump(sorted(new_seen)[-3000:], open(SEEN, "w"), ensure_ascii=False, indent=0)
+
+
+if __name__ == "__main__":
+    main()
