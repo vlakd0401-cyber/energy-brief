@@ -24,6 +24,8 @@ UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124 Sa
 EN = r"transformer|switchgear|electrical steel|\bgrid\b|transmission|permitting|\bFERC\b|45X|48C|45V|\bpower\b|electric|energy|solar|polysilicon|photovoltaic|hydrogen|fuel cell|refiner|petroleum|crude|gasoline|diesel|\boil\b|petrochemical|tariff|section 232|section 301|data center|critical mineral|battery|storage|utility|utilities|nuclear|natural gas|LNG"
 KO = r"석유|정유|최고가격|유가|전력|변압기|송전|전력망|수소|연료전지|태양광|재생에너지|석유화학|나프타|관세|통상|에너지|발전|데이터센터|ESS"
 EN_RE, KO_RE = re.compile(EN, re.I), re.compile(KO)
+# 백악관 법안 서명·팩트시트는 법안명에 에너지 단어가 없을 수 있음(예: BAAJA 서명 팩트시트)
+WH_RE = re.compile(EN + r"|Signed into Law|Signs .* (Act|Law)|Affordab|Permit|Tariff|Proclamation|Trade", re.I)
 
 
 def get(url, t=25):
@@ -151,6 +153,8 @@ PAGES = [
     ("하원 에너지상무위", "https://energycommerce.house.gov/news/press-release", EN_RE),
     ("상원 재무위", "https://www.finance.senate.gov/chairmans-news", EN_RE),
     ("백악관 대통령 조치", "https://www.whitehouse.gov/presidential-actions/", EN_RE),
+    ("백악관 팩트시트", "https://www.whitehouse.gov/fact-sheets/", WH_RE),
+    ("백악관 법안 서명", "https://www.whitehouse.gov/briefings-statements/", WH_RE),
     ("USTR 보도자료", "https://ustr.gov/about-us/policy-offices/press-office/press-releases", EN_RE),
     ("美 에너지부(DOE)", "https://www.energy.gov/newsroom", EN_RE),
     ("NEMA(전기제조업협회)", "https://www.nema.org/news", EN_RE),
