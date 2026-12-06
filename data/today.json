@@ -1,17 +1,17 @@
 {
- "updated": "12/04 18:00 기준",
+ "updated": "12/07 08:00 기준",
  "items": [
+  {
+   "category": "solar",
+   "text": "美 상무부, 폴리실리콘 232조 온쇼어링 협약 시 관세 0% 절차 공고"
+  },
   {
    "category": "electric",
    "text": "트럼프, BAAJA 서명…송전망 인허가 단축·데이터센터 비용 부담 법제화"
   },
   {
-   "category": "electric",
-   "text": "HD현대일렉트릭, 빅테크 장기공급 계약 발주 단계 진입…배전변압기 PO 개시"
-  },
-  {
-   "category": "electric",
-   "text": "'오픈AI 충격'에 코스피 5% 급락, 전력기기주 8~9%대 하락"
+   "category": "oilbank",
+   "text": "여수 1호 석화 재편 타결…10일 이사회·18일 MOU"
   }
  ]
 }
