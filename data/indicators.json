@@ -36,8 +36,8 @@
    "label": "美 국채 10년",
    "value": "5.00",
    "unit": "%",
-   "change": "0.00%p",
-   "dir": "up",
+   "change": "보합",
+   "dir": "flat",
    "asOf": "12/08",
    "source": "Yahoo Finance"
   },
