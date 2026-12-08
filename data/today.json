@@ -1,17 +1,17 @@
 {
- "updated": "12/08 15:00 기준",
+ "updated": "12/08 18:00 기준",
  "items": [
-  {
-   "category": "common",
-   "text": "국제유가 3일 연속 하락, 브렌트 90달러 하회…IEA 공급과잉 전망"
-  },
   {
    "category": "electric",
    "text": "美 대형 변압기 관세 경감 내년 말 종료…2028년부터 25% 추가관세"
   },
   {
-   "category": "electric",
-   "text": "BAAJA 기술수정 법안, 이번 주 美 하원 본회의 심의 대상에"
+   "category": "common",
+   "text": "美, 대미투자 1호 텍사스 발전사업에 76억달러 추가 송금 요구"
+  },
+  {
+   "category": "oilbank",
+   "text": "HD현대오일뱅크, H&L 신종자본증권에 5,000억원 자금보충약정"
   }
  ]
 }
