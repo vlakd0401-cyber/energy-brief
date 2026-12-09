@@ -37,26 +37,55 @@ def known_urls():
 PRIORITY = re.compile(r"신용등급|등급전망|신평|수주|계약|공급|선정|투자 유치|투자유치|과징금|제재|소송|판결|기소|사고|누출|화재|파업|증설|인수|합병|실적|영업이익|목표주가|IPO|상장")
 
 
-def search(q, days):
-    url = ("https://search.naver.com/search.naver?where=news&sort=1&nso=so:dd,p:%dd&query=" % days) + urllib.parse.quote(q)
+MORE_RE = re.compile(r'https:\\/\\/s\.search\.naver\.com\\/p\\/newssearch\\/\d+\\/api\\/tab\\/more\?[^"]+')
+
+
+def _get(url):
     for _ in range(3):
         try:
-            t = urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=20).read().decode("utf-8", "ignore")
-            break
+            return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=20).read().decode("utf-8", "ignore")
         except Exception:
             time.sleep(3)
-    else:
-        return None
-    out = {}
-    for m in re.finditer(r'<a\b[^>]*href="(https?://[^"]+)"[^>]*>(.*?)</a>', t, re.S):
-        u = html.unescape(m.group(1))
+    return None
+
+
+def _links(t, out):
+    for m in re.finditer(r'<a\b([^>]*)href="(https?://[^"]+)"([^>]*)>(.*?)</a>', t, re.S):
+        u = html.unescape(m.group(2))
+        is_title = '".tit"' in m.group(1) + m.group(3)  # 검색 결과의 기사 제목 링크
         host = urllib.parse.urlparse(u).netloc
         # 호스트만 검사: 언론사 원문 링크에 utm_source=naver가 붙어 있어 URL 전체로 거르면 기사가 빠짐
-        if "naver" in host or "pstatic" in host or not re.search(r"\d{5,}|articleView|/article/|/view/", u):
+        if "naver" in host or "pstatic" in host:
             continue
-        txt = html.unescape(re.sub(r"<[^>]+>", "", m.group(2))).strip()
+        if not is_title and not re.search(r"\d{5,}|articleView|/article/|/view/|/20\d\d/\d\d/\d\d/", u):
+            continue
+        txt = html.unescape(re.sub(r"<[^>]+>", "", m.group(4))).strip()
         if len(txt) > len(out.get(u, "")):
             out[u] = txt
+
+
+def search(q, days, pages=1):
+    """네이버 뉴스 최신순 검색. pages>1이면 무한스크롤용 more API로 다음 페이지(10건씩)를 이어 받음."""
+    url = ("https://search.naver.com/search.naver?where=news&sort=1&nso=so:dd,p:%dd&query=" % days) + urllib.parse.quote(q)
+    t = _get(url)
+    if t is None:
+        return None
+    out = {}
+    _links(t, out)
+    m = MORE_RE.search(t)
+    nxt = json.loads('"' + m.group(0) + '"') if m else None
+    for _ in range(pages - 1):
+        if not nxt:
+            break
+        time.sleep(1)
+        r = _get(nxt)
+        try:
+            d = json.loads(r)
+        except Exception:
+            break
+        for c in d.get("collection") or []:
+            _links(c.get("html", ""), out)
+        nxt = d.get("url")
     return out
 
 
@@ -68,7 +97,8 @@ def main():
         print(f"\n=== {group} (최근 {days}일) ===")
         for q in kws:
             own = group.startswith("자사")
-            res = search(q, days)
+            # 자사는 최대 5페이지(약 50건), 나머지는 2페이지까지
+            res = search(q, days, 5 if own else 2)
             time.sleep(1.5)
             if res is None:
                 print(f"- [{q}] 검색 실패(나중에 다시 확인)")
