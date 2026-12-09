@@ -34,6 +34,9 @@ def known_urls():
     return s
 
 
+PRIORITY = re.compile(r"신용등급|등급전망|신평|수주|계약|공급|선정|투자 유치|투자유치|과징금|제재|소송|판결|기소|사고|누출|화재|파업|증설|인수|합병|실적|영업이익|목표주가|IPO|상장")
+
+
 def search(q, days):
     url = ("https://search.naver.com/search.naver?where=news&sort=1&nso=so:dd,p:%dd&query=" % days) + urllib.parse.quote(q)
     for _ in range(3):
@@ -47,7 +50,9 @@ def search(q, days):
     out = {}
     for m in re.finditer(r'<a\b[^>]*href="(https?://[^"]+)"[^>]*>(.*?)</a>', t, re.S):
         u = html.unescape(m.group(1))
-        if "naver" in u or "pstatic" in u or not re.search(r"\d{5,}|articleView|/article/|/view/", u):
+        host = urllib.parse.urlparse(u).netloc
+        # 호스트만 검사: 언론사 원문 링크에 utm_source=naver가 붙어 있어 URL 전체로 거르면 기사가 빠짐
+        if "naver" in host or "pstatic" in host or not re.search(r"\d{5,}|articleView|/article/|/view/", u):
             continue
         txt = html.unescape(re.sub(r"<[^>]+>", "", m.group(2))).strip()
         if len(txt) > len(out.get(u, "")):
@@ -62,6 +67,7 @@ def main():
     for group, kws in KEYWORDS.items():
         print(f"\n=== {group} (최근 {days}일) ===")
         for q in kws:
+            own = group.startswith("자사")
             res = search(q, days)
             time.sleep(1.5)
             if res is None:
@@ -70,8 +76,10 @@ def main():
             rows = [(u, x) for u, x in res.items() if u.split("?")[0].rstrip("/") not in seen and u not in printed]
             if not rows:
                 continue
+            # 신용등급·수주·제재 등 핵심 사안을 앞에 두고, 자사는 개수 제한 없이 출력
+            rows.sort(key=lambda r: 0 if PRIORITY.search(r[1]) else 1)
             print(f"- [{q}]")
-            for u, x in rows[:6]:
+            for u, x in (rows if own else rows[:6]):
                 printed.add(u)
                 print(f"    {x[:90]}\n      {u}")
 
