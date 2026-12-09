@@ -1,5 +1,27 @@
 [
  {
+  "date": "2026-12-09",
+  "companies": [
+   "oilbank"
+  ],
+  "tone": "pos",
+  "intl": false,
+  "title": "한신평도 HD현대오일뱅크 신용등급 전망 '긍정적' 상향",
+  "source": "이데일리",
+  "url": "https://www.edaily.co.kr/News/Read?newsId=02696166645676880&mediaCodeNo=257"
+ },
+ {
+  "date": "2026-12-08",
+  "companies": [
+   "oilbank"
+  ],
+  "tone": "neg",
+  "intl": false,
+  "title": "'26조 유가 담합 혐의' 구속된 현대오일뱅크 팀장 보석으로 풀려나",
+  "source": "조선비즈",
+  "url": "https://biz.chosun.com/topics/law_firm/2026/12/08/4R6KCTCKHZANJLQ2MRWTO4TCGI/"
+ },
+ {
   "date": "2026-12-08",
   "companies": [
    "oilbank",
