@@ -8,13 +8,6 @@
  },
  {
   "date": "2026-12-10",
-  "time": "04:00",
-  "kind": "macro",
-  "title": "FOMC 금리 결정",
-  "note": "미국 12/9 14:00 ET"
- },
- {
-  "date": "2026-12-10",
   "time": "22:30",
   "kind": "macro",
   "title": "美 11월 CPI",
