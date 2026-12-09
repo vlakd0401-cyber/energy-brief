@@ -7,7 +7,7 @@
 이미 issues.json·coverage.json에 실린 URL은 빼고, 키워드 묶음별로 제목(또는 본문 발췌)과 URL을 출력합니다.
 여기 나온 기사도 실을 때는 원문을 열어 발행 시각과 내용을 확인합니다(AUTOMATION.md 4-0).
 """
-import email.utils, json, re, sys, html, time, urllib.request, urllib.parse
+import datetime, email.utils, json, re, sys, html, time, urllib.request, urllib.parse
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -121,10 +121,14 @@ def _rss(url, since=None):
         li = re.search(r"<link>(.*?)</link>", it, re.S)
         src = re.search(r"<source[^>]*>(.*?)</source>", it, re.S)
         pd = re.search(r"<pubDate>(.*?)</pubDate>", it, re.S)
-        if pd and since:
+        when = "발행일 미상"
+        if pd:
             try:
-                if email.utils.parsedate_to_datetime(pd.group(1).strip()).timestamp() < since:
+                dt = email.utils.parsedate_to_datetime(pd.group(1).strip())
+                if since and dt.timestamp() < since:
                     continue
+                kst = dt.astimezone(datetime.timezone(datetime.timedelta(hours=9)))
+                when = kst.strftime("%m/%d %H:%M KST") + (" 빙 수집시각·부정확" if "bing.com" in url else "")
             except Exception:
                 pass
         if li:
@@ -136,7 +140,7 @@ def _rss(url, since=None):
                 li = lk
         if ti:
             title = html.unescape(re.sub(r"<!\[CDATA\[|\]\]>", "", ti.group(1))).strip()
-            items.append((title, li or "", html.unescape(src.group(1)) if src else ""))
+            items.append((title, li or "", html.unescape(src.group(1)) if src else "", when))
     return items
 
 
@@ -148,7 +152,7 @@ def crosscheck(days):
     found = {}
     for q in KEYWORDS["자사(반드시 확인)"]:
         qq = urllib.parse.quote(q)
-        for title, link, src in (_rss(f"https://news.google.com/rss/search?hl=ko&gl=KR&ceid=KR:ko&q={qq}%20when:{when}d", since)
+        for title, link, src, when_ in (_rss(f"https://news.google.com/rss/search?hl=ko&gl=KR&ceid=KR:ko&q={qq}%20when:{when}d", since)
                                  + _rss(f"https://www.bing.com/news/search?format=rss&setlang=ko&cc=KR&q={qq}", since)):
             core = re.sub(r"\s+-\s+[^-]+$", "", title)  # 구글 제목 끝의 ' - 매체명' 제거
             if not OWN_NAMES.search(core):  # 제목에 자사명이 있는 기사만
@@ -158,13 +162,14 @@ def crosscheck(days):
                 continue
             if any(len(b & k) / len(b) >= 0.5 for k in pool if k):
                 continue
-            found[core] = (src or "", link)
+            found[core] = (src or "", link, when_)
             time.sleep(0.3)
         time.sleep(1)
-    print(f"\n=== 교차 점검: 구글·빙 뉴스에만 있는 자사 기사 ({len(found)}건, 발행일 확인 필수) ===")
+    print(f"\n=== 교차 점검: 구글·빙 뉴스에만 있는 자사 기사 ({len(found)}건) ===")
+    print("    ※ 표시 시각은 참고용. 싣기 전 반드시 원문 기사의 발행(입력) 시각을 직접 확인하고, 기간 밖이면 제외")
     rows = sorted(found.items(), key=lambda r: 0 if PRIORITY.search(r[0]) else 1)
-    for core, (src, link) in rows[:25]:
-        print(f"    {core[:90]} ({src})\n      {link}")
+    for core, (src, link, when_) in rows[:25]:
+        print(f"    [{when_}] {core[:90]} ({src or '매체 미상'})\n      {link}")
 
 
 def main():
