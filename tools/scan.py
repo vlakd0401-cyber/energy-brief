@@ -7,7 +7,7 @@
 이미 issues.json·coverage.json에 실린 URL은 빼고, 키워드 묶음별로 제목(또는 본문 발췌)과 URL을 출력합니다.
 여기 나온 기사도 실을 때는 원문을 열어 발행 시각과 내용을 확인합니다(AUTOMATION.md 4-0).
 """
-import json, re, sys, html, time, urllib.request, urllib.parse
+import email.utils, json, re, sys, html, time, urllib.request, urllib.parse
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -60,6 +60,8 @@ def _links(t, out):
         if not is_title and not re.search(r"\d{5,}|articleView|/article/|/view/|/20\d\d/\d\d/\d\d/", u):
             continue
         txt = html.unescape(re.sub(r"<[^>]+>", "", m.group(4))).strip()
+        if txt:
+            ALL_TEXT.append(txt)
         if len(txt) > len(out.get(u, "")):
             out[u] = txt
 
@@ -89,6 +91,82 @@ def search(q, days, pages=1):
     return out
 
 
+ALL_TEXT = []  # 네이버에서 본 제목·발췌(교차 점검 비교용)
+OWN_NAMES = re.compile(r"오일뱅크|H&L어드밴스드|HD현대케미칼|HD현대일렉트릭|현대일렉트릭|HD현대에너지솔루션|HD하이드로젠|컨비온")
+
+
+def _bigrams(x):
+    x = re.sub(r"[^0-9A-Za-z가-힣]", "", re.sub(r"<[^>]+>", "", x))
+    return {x[i:i + 2] for i in range(len(x) - 1)}
+
+
+def _known_titles():
+    out = []
+    for f in ["issues.json", "coverage.json"]:
+        try:
+            for line in (ROOT / "data" / f).read_text().splitlines():
+                out += re.findall(r'"title":\s*"((?:[^"\\]|\\.)*)"', line)
+        except FileNotFoundError:
+            pass
+    return out
+
+
+def _rss(url, since=None):
+    t = _get(url)
+    if not t:
+        return []
+    items = []
+    for it in re.findall(r"<item>(.*?)</item>", t, re.S):
+        ti = re.search(r"<title>(.*?)</title>", it, re.S)
+        li = re.search(r"<link>(.*?)</link>", it, re.S)
+        src = re.search(r"<source[^>]*>(.*?)</source>", it, re.S)
+        pd = re.search(r"<pubDate>(.*?)</pubDate>", it, re.S)
+        if pd and since:
+            try:
+                if email.utils.parsedate_to_datetime(pd.group(1).strip()).timestamp() < since:
+                    continue
+            except Exception:
+                pass
+        if li:
+            lk = html.unescape(li.group(1)).strip()
+            m = re.search(r"[?&]url=([^&]+)", lk)
+            if "bing.com" in lk and m:
+                li = urllib.parse.unquote(m.group(1))
+            else:
+                li = lk
+        if ti:
+            title = html.unescape(re.sub(r"<!\[CDATA\[|\]\]>", "", ti.group(1))).strip()
+            items.append((title, li or "", html.unescape(src.group(1)) if src else ""))
+    return items
+
+
+def crosscheck(days):
+    """구글·빙 뉴스에서 자사 기사를 따로 모아, 네이버 스캔과 기존 데이터 어디에도 없는 제목만 출력."""
+    when = max(1, days + 1)
+    since = time.time() - when * 86400
+    pool = [_bigrams(x) for x in ALL_TEXT + _known_titles()]
+    found = {}
+    for q in KEYWORDS["자사(반드시 확인)"]:
+        qq = urllib.parse.quote(q)
+        for title, link, src in (_rss(f"https://news.google.com/rss/search?hl=ko&gl=KR&ceid=KR:ko&q={qq}%20when:{when}d", since)
+                                 + _rss(f"https://www.bing.com/news/search?format=rss&setlang=ko&cc=KR&q={qq}", since)):
+            core = re.sub(r"\s+-\s+[^-]+$", "", title)  # 구글 제목 끝의 ' - 매체명' 제거
+            if not OWN_NAMES.search(core):  # 제목에 자사명이 있는 기사만
+                continue
+            b = _bigrams(core)
+            if not b or core in found:
+                continue
+            if any(len(b & k) / len(b) >= 0.5 for k in pool if k):
+                continue
+            found[core] = (src or "", link)
+            time.sleep(0.3)
+        time.sleep(1)
+    print(f"\n=== 교차 점검: 구글·빙 뉴스에만 있는 자사 기사 ({len(found)}건, 발행일 확인 필수) ===")
+    rows = sorted(found.items(), key=lambda r: 0 if PRIORITY.search(r[0]) else 1)
+    for core, (src, link) in rows[:25]:
+        print(f"    {core[:90]} ({src})\n      {link}")
+
+
 def main():
     days = int(sys.argv[sys.argv.index("--days") + 1]) if "--days" in sys.argv else 1
     seen = known_urls()
@@ -112,6 +190,8 @@ def main():
             for u, x in (rows if own else rows[:6]):
                 printed.add(u)
                 print(f"    {x[:90]}\n      {u}")
+    if "--no-cross" not in sys.argv:
+        crosscheck(days)
 
 
 if __name__ == "__main__":
