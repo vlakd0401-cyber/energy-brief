@@ -1,14 +1,14 @@
 {
- "asOf": "2026-12-10 10:55 (KST)",
+ "asOf": "2026-12-10 14:55 (KST)",
  "items": [
   {
    "group": "공통",
    "label": "원/달러",
-   "value": "1,320.6",
+   "value": "1,320.7",
    "unit": "원",
-   "change": "2.7원",
+   "change": "2.9원",
    "dir": "up",
-   "asOf": "12/10 10:45",
+   "asOf": "12/10 14:45",
    "source": "Yahoo Finance"
   },
   {
@@ -74,41 +74,41 @@
   {
    "group": "정유·화학",
    "label": "두바이",
-   "value": "84.10",
+   "value": "84.71",
    "unit": "$/bbl",
-   "change": "1.60",
-   "dir": "down",
-   "asOf": "12/08",
+   "change": "0.61",
+   "dir": "up",
+   "asOf": "12/09",
    "source": "오피넷"
   },
   {
    "group": "정유·화학",
    "label": "싱가포르 정제마진(추정)",
-   "value": "20.29",
+   "value": "20.61",
    "unit": "$/bbl",
-   "change": "1.24",
-   "dir": "down",
-   "asOf": "12/08",
+   "change": "0.32",
+   "dir": "up",
+   "asOf": "12/09",
    "source": "페트로넷 자체 계산"
   },
   {
    "group": "정유·화학",
    "label": "경유 크랙",
-   "value": "43.42",
+   "value": "43.55",
    "unit": "$/bbl",
-   "change": "3.15",
-   "dir": "down",
-   "asOf": "12/08",
+   "change": "0.13",
+   "dir": "up",
+   "asOf": "12/09",
    "source": "페트로넷 자체 계산"
   },
   {
    "group": "정유·화학",
    "label": "휘발유 크랙",
-   "value": "11.21",
+   "value": "11.00",
    "unit": "$/bbl",
-   "change": "0.33",
-   "dir": "up",
-   "asOf": "12/08",
+   "change": "0.21",
+   "dir": "down",
+   "asOf": "12/09",
    "source": "페트로넷 자체 계산"
   },
   {
