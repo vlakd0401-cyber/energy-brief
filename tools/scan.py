@@ -17,7 +17,9 @@ KEYWORDS = {
     "후속 팔로우업": ["최고가격제 손실보전", "최고가격제 정산", "정유 담합", "정유사 공정위", "담합 재판 정유",
                  "석유화학 사업재편", "NCC 감축"],
     "경쟁사": ["효성중공업", "LS일렉트릭", "S-OIL", "한화큐셀", "두산퓨얼셀"],
-    "업황·정책": ["정제마진", "변압기 수출", "변압기 관세", "태양광 FEOC", "수소발전 입찰", "청정수소 입찰", "재생에너지 계약시장"],
+    "업황·정책": ["정제마진", "변압기 수출", "변압기 관세", "태양광 FEOC", "수소발전 입찰", "청정수소 입찰", "재생에너지 계약시장",
+              # 국내 송변전 인허가·특별법 이슈(12/8 동서울변환소 주민투표 부결 누락 사례)
+              "변환소 증설", "HVDC 송전"],
 }
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
 
@@ -69,11 +71,19 @@ def _links(t, out):
 def search(q, days, pages=1):
     """네이버 뉴스 최신순 검색. pages>1이면 무한스크롤용 more API로 다음 페이지(10건씩)를 이어 받음."""
     url = ("https://search.naver.com/search.naver?where=news&sort=1&nso=so:dd,p:%dd&query=" % days) + urllib.parse.quote(q)
-    t = _get(url)
-    if t is None:
-        return None
     out = {}
-    _links(t, out)
+    for attempt in range(3):
+        t = _get(url)
+        if t is None:
+            return None
+        _links(t, out)
+        # 결과 링크가 0개인데 '검색결과가 없습니다'도 없으면 차단·빈 응답 → 재시도, 끝까지 비면 실패로 보고
+        # (12/11 'HD현대에너지솔루션'이 빈 응답으로 조용히 빠져 자사 기사를 놓친 사례)
+        if out or "검색결과가 없습니다" in t:
+            break
+        time.sleep(4 * (attempt + 1))
+    else:
+        return None
     m = MORE_RE.search(t)
     nxt = json.loads('"' + m.group(0) + '"') if m else None
     for _ in range(pages - 1):
