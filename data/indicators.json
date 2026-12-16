@@ -1,15 +1,15 @@
 {
- "asOf": "2026-12-16 14:55 (KST)",
+ "asOf": "2026-12-16 17:55 (KST)",
  "items": [
   {
    "group": "공통",
    "label": "원/달러",
-   "value": "1,340.2",
+   "value": "1,350.0",
    "unit": "원",
-   "change": "16.2원",
+   "change": "5.6원",
    "dir": "up",
-   "asOf": "12/16 07:40",
-   "source": "Yahoo Finance"
+   "asOf": "12/16 15:30",
+   "source": "서울 외환시장(보도)"
   },
   {
    "group": "공통",
