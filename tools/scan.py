@@ -21,6 +21,7 @@ KEYWORDS = {
               # 국내 송변전 인허가·특별법 이슈(12/8 동서울변환소 주민투표 부결 누락 사례)
               "변환소 증설", "HVDC 송전"],
 }
+HEAVY_OWN = {"HD현대오일뱅크", "HD현대일렉트릭"}
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
 
 
@@ -183,15 +184,21 @@ def crosscheck(days):
 
 
 def main():
-    days = int(sys.argv[sys.argv.index("--days") + 1]) if "--days" in sys.argv else 1
+    if "--days" in sys.argv:
+        days = int(sys.argv[sys.argv.index("--days") + 1])
+    else:
+        # 월요일(KST)은 주말 기사까지 자동 포함(12/13 토요일 블로터 HD현대일렉트릭 기사 누락 사례)
+        kst = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9)))
+        days = 3 if kst.weekday() == 0 else 1
     seen = known_urls()
     printed = set()
     for group, kws in KEYWORDS.items():
         print(f"\n=== {group} (최근 {days}일) ===")
         for q in kws:
             own = group.startswith("자사")
-            # 자사는 최대 5페이지(약 50건), 나머지는 2페이지까지
-            res = search(q, days, 5 if own else 2)
+            # 자사는 최대 5페이지(약 50건), 기사량이 많은 핵심 자사는 8페이지(12/16 한스경제 오일뱅크 기사 페이지 한도 누락 사례),
+            # 나머지는 2페이지까지
+            res = search(q, days, (8 if q in HEAVY_OWN else 5) if own else 2)
             time.sleep(1.5)
             if res is None:
                 print(f"- [{q}] 검색 실패(나중에 다시 확인)")

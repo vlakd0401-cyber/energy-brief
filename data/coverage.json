@@ -13,6 +13,28 @@
  {
   "date": "2026-12-16",
   "companies": [
+   "oilbank"
+  ],
+  "tone": "pos",
+  "intl": false,
+  "title": "HD현대오일뱅크, 윤활기유 9개월 영업이익 4,000억원 넘어…내년 하반기 대산서 고급 그룹Ⅲ 기유 생산",
+  "source": "한스경제",
+  "url": "http://www.hansbiz.co.kr/news/articleView.html?idxno=894658"
+ },
+ {
+  "date": "2026-12-16",
+  "companies": [
+   "hydrogen"
+  ],
+  "tone": "neu",
+  "intl": false,
+  "title": "1조8,000억원짜리 약속어음, HD하이드로젠의 진짜 몸값(국민성장펀드 수소 1호·연산 100MW 셀·스택 공장 분석)",
+  "source": "월간수소경제",
+  "url": "https://www.h2news.kr/news/articleView.html?idxno=14420"
+ },
+ {
+  "date": "2026-12-16",
+  "companies": [
    "electric"
   ],
   "tone": "pos",
@@ -53,6 +75,17 @@
   "title": "한화투자증권 \"HD현대에너지솔루션, 국내 태양광 시장 확대 직접 수혜\"(매수·목표가 12만8,000원 신규)",
   "source": "팝콘뉴스",
   "url": "http://www.popcornnews.net/news/articleView.html?idxno=143926"
+ },
+ {
+  "date": "2026-12-13",
+  "companies": [
+   "electric"
+  ],
+  "tone": "pos",
+  "intl": false,
+  "title": "변압기 넘어 플랫폼으로…HD현대일렉트릭, 안좌 ESS 공정률 87%·연내 준공 이어 구독형(SaaS) 사업 시동",
+  "source": "블로터",
+  "url": "https://www.bloter.net/news/articleView.html?idxno=681051"
  },
  {
   "date": "2026-12-11",
