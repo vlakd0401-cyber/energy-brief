@@ -1,17 +1,17 @@
 {
- "updated": "12/22 11:00 기준",
+ "updated": "12/22 18:00 기준",
  "items": [
   {
    "category": "oilbank",
    "text": "정부, 석유 최고가격제 내년 중 단계적 해제…유종별 차등·유류세 병행"
   },
   {
-   "category": "electric",
-   "text": "안좌도 96MW BESS 23일 상업운전…ESS 중앙계약시장 첫 가동, HD현대일렉트릭 EPC"
+   "category": "oilbank",
+   "text": "최고가격제 3·4분기 손실보전금 올해 예비비로 지급 의결"
   },
   {
-   "category": "electric",
-   "text": "한전, 동서울변환소 사업시행계획 제출…특별법 인허가 착수"
+   "category": "solar",
+   "text": "RPS 개편 확정…내년부터 태양광 연 최대 4회 경쟁입찰"
   }
  ]
 }
