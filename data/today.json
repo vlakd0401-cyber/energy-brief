@@ -1,6 +1,10 @@
 {
- "updated": "12/21 18:00 기준",
+ "updated": "12/22 11:00 기준",
  "items": [
+  {
+   "category": "oilbank",
+   "text": "정부, 석유 최고가격제 내년 중 단계적 해제…유종별 차등·유류세 병행"
+  },
   {
    "category": "electric",
    "text": "안좌도 96MW BESS 23일 상업운전…ESS 중앙계약시장 첫 가동, HD현대일렉트릭 EPC"
@@ -8,10 +12,6 @@
   {
    "category": "electric",
    "text": "한전, 동서울변환소 사업시행계획 제출…특별법 인허가 착수"
-  },
-  {
-   "category": "common",
-   "text": "후티 사우디 홍해 항구 공격 경고·제다 피격…브렌트 90달러, 주간 6%↑"
   }
  ]
 }
