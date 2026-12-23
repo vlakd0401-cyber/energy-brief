@@ -1,14 +1,14 @@
 {
- "asOf": "2026-12-23 17:55 (KST)",
+ "asOf": "2026-12-24 07:55 (KST)",
  "items": [
   {
    "group": "공통",
    "label": "원/달러",
-   "value": "1,339.4",
+   "value": "1,336.9",
    "unit": "원",
-   "change": "2.8원",
+   "change": "0.3원",
    "dir": "up",
-   "asOf": "12/23 17:40",
+   "asOf": "12/24 07:40",
    "source": "Yahoo Finance"
   },
   {
@@ -34,11 +34,11 @@
   {
    "group": "공통",
    "label": "美 국채 10년",
-   "value": "5.011",
+   "value": "5.028",
    "unit": "%",
-   "change": "0.001%p",
+   "change": "0.017%p",
    "dir": "up",
-   "asOf": "12/22",
+   "asOf": "12/23",
    "source": "Yahoo Finance"
   },
   {
@@ -54,21 +54,21 @@
   {
    "group": "정유·화학",
    "label": "브렌트",
-   "value": "93.90",
+   "value": "90.65",
    "unit": "$/bbl",
-   "change": "3.29",
-   "dir": "up",
-   "asOf": "12/22",
+   "change": "3.25",
+   "dir": "down",
+   "asOf": "12/23",
    "source": "ICE 2월물 종가(보도)"
   },
   {
    "group": "정유·화학",
    "label": "WTI",
-   "value": "84.34",
+   "value": "81.29",
    "unit": "$/bbl",
-   "change": "2.67",
-   "dir": "up",
-   "asOf": "12/22",
+   "change": "3.05",
+   "dir": "down",
+   "asOf": "12/23",
    "source": "NYMEX 종가(보도)"
   },
   {
