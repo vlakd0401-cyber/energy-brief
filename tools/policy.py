@@ -33,7 +33,7 @@ FAILED = []  # 이번 실행에서 비어 돌아온 페이지(조용한 실패�
 
 def get(url, t=25):
     # 접속이 간헐적으로 끊기는 사이트가 있어 3회까지 재시도
-    for _ in range(3):
+    for _ in range(5 if ".go.kr" in url else 3):  # 국내 정부 사이트는 접속이 자주 끊겨 재시도를 늘림
         r = subprocess.run(["curl", "-sL", "--max-time", str(t), "-A", UA, url], capture_output=True)
         out = r.stdout.decode("utf-8", "ignore")
         if len(out) > 200:
@@ -169,7 +169,11 @@ PAGES = [
     ("NEMA(전기제조업협회)", "https://www.nema.org/news", EN_RE),
     ("ACP(American Clean Power)", "https://cleanpower.org/news/", EN_RE),
     ("FCHEA(수소·연료전지)", "https://www.fchea.org/in-the-news", EN_RE),
-    ("산업통상부 보도자료", "https://www.motie.go.kr/kor/article/ATCL3f49a5a8c", KO_RE),
+    # motie.go.kr은 이 환경에서 접속이 거의 안 되고 motir.go.kr(새 도메인)은 열림
+    ("산업통상부 보도자료", "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c", KO_RE),
+    # 고시 개정 '행정예고'는 시행 전 의견수렴 단계라 기사보다 먼저 나옴(12/21 최고가격 고시 개정안 사례)
+    ("산업통상부 행정예고", "https://www.motir.go.kr/kor/article/ATCLa6723dc7b", KO_RE),
+    ("산업통상부 고시·공고", "https://www.motir.go.kr/kor/article/ATCL0c554f816", KO_RE),
 ]
 
 
