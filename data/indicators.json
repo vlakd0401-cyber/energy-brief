@@ -1,14 +1,14 @@
 {
- "asOf": "2026-12-24 17:55 (KST)",
+ "asOf": "2026-12-25 07:55 (KST)",
  "items": [
   {
    "group": "공통",
    "label": "원/달러",
-   "value": "1,335.8",
+   "value": "1,333.0",
    "unit": "원",
-   "change": "1.1원",
+   "change": "3.9원",
    "dir": "down",
-   "asOf": "12/24 17:48",
+   "asOf": "12/24 종가",
    "source": "Yahoo Finance"
   },
   {
@@ -54,21 +54,21 @@
   {
    "group": "정유·화학",
    "label": "브렌트",
-   "value": "90.65",
+   "value": "90.80",
    "unit": "$/bbl",
-   "change": "3.25",
-   "dir": "down",
-   "asOf": "12/23",
+   "change": "0.15",
+   "dir": "up",
+   "asOf": "12/24",
    "source": "ICE 2월물 종가(보도)"
   },
   {
    "group": "정유·화학",
    "label": "WTI",
-   "value": "81.29",
+   "value": "80.93",
    "unit": "$/bbl",
-   "change": "3.05",
+   "change": "0.36",
    "dir": "down",
-   "asOf": "12/23",
+   "asOf": "12/24",
    "source": "NYMEX 종가(보도)"
   },
   {
