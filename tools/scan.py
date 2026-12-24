@@ -20,7 +20,13 @@ KEYWORDS = {
     "업황·정책": ["정제마진", "변압기 수출", "변압기 관세", "태양광 FEOC", "수소발전 입찰", "청정수소 입찰", "재생에너지 계약시장",
               # 국내 송변전 인허가·특별법 이슈(12/8 동서울변환소 주민투표 부결 누락 사례)
               "변환소 증설", "HVDC 송전"],
+    # 미리 정한 키워드에 없는 새 정책·규제를 잡기 위한 넓은 주제 검색(정책·규제 단어가 든 기사만 출력)
+    # (12/23 美 에너지부 외국산 전력설비 규제안 누락 사례)
+    "주제 스윕(새 정책·규제)": ["미국 에너지부", "미 에너지부 전력망", "전력기기 규제", "변압기 수입", "전력망 장비", "전력기기 관세",
+                         "태양광 관세", "태양광 정책", "연료전지 정책", "수소 정책", "정유 규제", "석유화학 규제",
+                         "기후에너지환경부 전력", "산업통상부 에너지", "전기요금", "전력시장 개편"],
 }
+POLICY = re.compile(r"규제|규칙|규정|제안|행정명령|금지|제한|허가|관세|232|301|제재|법안|입법|시행|고시|공고|입찰|보조금|세액공제|발표|개편|조사|의견수렴|가이드라인|정책")
 HEAVY_OWN = {"HD현대오일뱅크", "HD현대일렉트릭"}
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
 
@@ -176,6 +182,21 @@ def crosscheck(days):
             found[core] = (src or "", link, when_)
             time.sleep(0.3)
         time.sleep(1)
+    # 외신 정책 헤드라인: 영어 구글 뉴스에서 정책·규제 단어가 든 제목만(국문 기사보다 하루 빠른 경우가 많음)
+    en = {}
+    EN_Q = ["Department of Energy grid equipment", "transformer import ban", "bulk-power system", "grid equipment foreign",
+            "transformer tariff", "polysilicon tariff", "solar tariff Commerce", "fuel cell data center", "FERC rule transmission",
+            "refinery policy", "Section 232 battery"]
+    EN_POL = re.compile(r"rule|ban|restrict|tariff|order|propos|bill|law|investigat|Section|FERC|DOE|Energy Department|Commerce|sanction|duty|duties|guidance", re.I)
+    for q in EN_Q:
+        for title, link, src, w in _rss("https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=" + urllib.parse.quote(q) + f"%20when:{when}d", since):
+            core = re.sub(r"\s+-\s+[^-]+$", "", title)
+            if EN_POL.search(core) and core not in en:
+                en[core] = (src, link, w)
+        time.sleep(1)
+    print(f"\n=== 외신 정책 헤드라인(영문 구글 뉴스, {len(en)}건 중 최대 15건) ===")
+    for core, (src, link, w) in list(en.items())[:15]:
+        print(f"    [{w}] {core[:100]} ({src or '매체 미상'})\n      {link}")
     print(f"\n=== 교차 점검: 구글·빙 뉴스에만 있는 자사 기사 ({len(found)}건) ===")
     print("    ※ 표시 시각은 참고용. 싣기 전 반드시 원문 기사의 발행(입력) 시각을 직접 확인하고, 기간 밖이면 제외")
     rows = sorted(found.items(), key=lambda r: 0 if PRIORITY.search(r[0]) else 1)
@@ -204,6 +225,8 @@ def main():
                 print(f"- [{q}] 검색 실패(나중에 다시 확인)")
                 continue
             rows = [(u, x) for u, x in res.items() if u.split("?")[0].rstrip("/") not in seen and u not in printed]
+            if group.startswith("주제"):
+                rows = [r for r in rows if POLICY.search(r[1])]
             if not rows:
                 continue
             # 신용등급·수주·제재 등 핵심 사안을 앞에 두고, 자사는 개수 제한 없이 출력

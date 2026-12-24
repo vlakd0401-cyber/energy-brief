@@ -28,9 +28,18 @@ EN_RE, KO_RE = re.compile(EN, re.I), re.compile(KO)
 WH_RE = re.compile(EN + r"|Signed into Law|Signs .* (Act|Law)|Affordab|Permit|Tariff|Proclamation|Trade", re.I)
 
 
+FAILED = []  # 이번 실행에서 비어 돌아온 페이지(조용한 실패를 드러내기 위해 끝에 출력)
+
+
 def get(url, t=25):
-    r = subprocess.run(["curl", "-sL", "--max-time", str(t), "-A", UA, url], capture_output=True)
-    return r.stdout.decode("utf-8", "ignore")
+    # 접속이 간헐적으로 끊기는 사이트가 있어 3회까지 재시도
+    for _ in range(3):
+        r = subprocess.run(["curl", "-sL", "--max-time", str(t), "-A", UA, url], capture_output=True)
+        out = r.stdout.decode("utf-8", "ignore")
+        if len(out) > 200:
+            return out
+    FAILED.append(url)
+    return out
 
 
 def clean(s):
@@ -150,7 +159,7 @@ def federal_register(days):
 
 PAGES = [
     ("하원 세입위(조세)", "https://waysandmeans.house.gov/news/", EN_RE),
-    ("하원 에너지상무위", "https://energycommerce.house.gov/news/press-release", EN_RE),
+    ("하원 에너지상무위", "https://energycommerce.house.gov/news/", EN_RE),
     ("상원 재무위", "https://www.finance.senate.gov/chairmans-news", EN_RE),
     ("백악관 대통령 조치", "https://www.whitehouse.gov/presidential-actions/", EN_RE),
     ("백악관 팩트시트", "https://www.whitehouse.gov/fact-sheets/", WH_RE),
@@ -164,7 +173,8 @@ PAGES = [
 ]
 
 
-ITEM_RE = re.compile(r"/(20\d\d|news|press|media|statement|briefing|article|presidential-actions)/|ATCL|bbs|view|seq=", re.I)
+# 복수형(/articles/ 등)도 기사 주소로 인정: DOE 보도자료가 /articles/라 그동안 전부 누락됐음
+ITEM_RE = re.compile(r"/(20\d\d|news|press(-releases?)?|media|statements?|briefings?|articles?|releases?|fact-sheets?|presidential-actions|blogs?|posts?|in-the-news)/|ATCL|bbs|view|seq=", re.I)
 NAV_RE = re.compile(r"/(topics|priorities|learning-center|issue-areas|facts|resources|about-us/?$)|careerwebsite|makeitelectric", re.I)
 
 
@@ -212,6 +222,10 @@ def main():
             if not r[1].startswith("API 키"):
                 new_seen.add(r[0] + "|" + r[1])
     json.dump(sorted(new_seen)[-3000:], open(SEEN, "w"), ensure_ascii=False, indent=0)
+    if FAILED:
+        print("\n=== 접속 실패(이번 회차 미확인, 해당 기관 소식은 네이버·구글 뉴스로 보완) ===")
+        for u in sorted(set(FAILED)):
+            print(f"- {u}")
 
 
 if __name__ == "__main__":
