@@ -196,6 +196,68 @@ def pages(_days):
     return out
 
 
+# 정부 원문 직행: 구글 뉴스의 site: 검색으로 정부 사이트 게시물을 수집.
+# 국내 정부 사이트는 이 환경에서 직접 접속이 자주 막혀(motie·me·korea.kr) 이 경로가 사실상 유일한 1차 출처 감시.
+# 12/23 美 에너지부 BPS 규제안은 이 경로로 12/22 07:15(KST)에 보였음(블룸버그 보도보다 하루 이상 앞섬).
+GOV_FEEDS = [
+    # (라벨, 검색어, 언어)
+    ("정책브리핑(정부 보도자료)", "site:korea.kr", "ko"),
+    ("산업통상부", "site:motir.go.kr OR site:motie.go.kr", "ko"),
+    ("기후에너지환경부", "site:mcee.go.kr OR site:me.go.kr", "ko"),
+    ("기획재정부", "site:moef.go.kr", "ko"),
+    ("공정거래위원회", "site:ftc.go.kr", "ko"),
+    ("한전·전력거래소·에너지공단", "site:kepco.co.kr OR site:kpx.or.kr OR site:energy.or.kr", "ko"),
+    ("국회(의안·보도)", "site:assembly.go.kr OR site:likms.assembly.go.kr", "ko"),
+    ("美 에너지부(DOE)", "site:energy.gov", "en"),
+    ("美 FERC", "site:ferc.gov", "en"),
+    ("美 상무부·BIS·ITA", "site:commerce.gov OR site:bis.gov OR site:bis.doc.gov OR site:trade.gov", "en"),
+    ("美 국제무역위(ITC)", "site:usitc.gov", "en"),
+    ("美 USTR", "site:ustr.gov", "en"),
+    ("美 백악관", "site:whitehouse.gov", "en"),
+    ("美 재무부·IRS", "site:treasury.gov OR site:irs.gov", "en"),
+    ("美 EPA", "site:epa.gov", "en"),
+    ("美 관세국경보호청(CBP)", "site:cbp.gov", "en"),
+]
+GOV_NOISE = re.compile(r"Site Details|교육시스템|사이버지점|요금조회|채용|합격자|면접|기간제|입찰공고|모집공고|용역|예방정비계획|에너지대전|인사|부고|Careers?|Job|Webinar Registration|Privacy|Accessibility|Financial Statements|Lifespan|Small Business Research", re.I)
+# 정부 사이트는 거의 모든 글에 energy가 들어가므로 영문은 더 좁은 정책 단어로 거름
+GOV_EN_RE = re.compile(r"transformer|switchgear|\bgrid\b|bulk-power|power system|transmission|interconnection|tariff|section 232|section 301|antidumping|countervailing|safeguard|solar|polysilicon|photovoltaic|hydrogen|fuel cell|refiner|petroleum|crude|gasoline|diesel|data center|Defense Production Act|executive order|proposed rule|final rule|prohibit|foreign|import|battery|critical mineral|45X|48C|45V|FEOC|prohibited foreign", re.I)
+
+
+def gov_feeds(days):
+    import email.utils
+    since = dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=max(1, days))
+    out = []
+    for label, q, lang in GOV_FEEDS:
+        base = ("https://news.google.com/rss/search?hl=ko&gl=KR&ceid=KR:ko&q=" if lang == "ko"
+                else "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=")
+        t = get(base + urllib.parse.quote(f"{q} when:{max(1, days)}d"))
+        rx = KO_RE if lang == "ko" else GOV_EN_RE
+        titles = set()
+        for it in re.findall(r"<item>(.*?)</item>", t, re.S):
+            ti = re.search(r"<title>(.*?)</title>", it, re.S)
+            li = re.search(r"<link>(.*?)</link>", it, re.S)
+            pd = re.search(r"<pubDate>(.*?)</pubDate>", it, re.S)
+            if not ti:
+                continue
+            title = re.sub(r"\s+-\s+[^-]+$", "", clean(ti.group(1)))  # 끝의 ' - 기관명' 제거
+            when = ""
+            if pd:
+                try:
+                    d = email.utils.parsedate_to_datetime(pd.group(1).strip())
+                    if d < since:
+                        continue
+                    when = d.astimezone(dt.timezone(dt.timedelta(hours=9))).strftime("%m/%d %H:%M KST ")
+                except Exception:
+                    pass
+            if len(title) < 12 or title in titles or GOV_NOISE.search(title) or not rx.search(title):
+                continue
+            titles.add(title)
+            if len(titles) > 10:  # 기관당 최대 10건
+                break
+            out.append((f"정부 원문 · {label}", when + title, clean(li.group(1)) if li else ""))
+    return out
+
+
 def main():
     days = 3
     if "--days" in sys.argv:
@@ -207,7 +269,7 @@ def main():
         seen = set()
     new_seen = set(seen)
     for name, fn in [("의회 일정", house_floor), ("의회 일정", senate_floor), ("새 법안", congress_bills), ("새 법안", govinfo_bills),
-                     ("규정·고시", fr_public_inspection), ("규정·고시", federal_register), ("보도자료·업계", pages)]:
+                     ("규정·고시", fr_public_inspection), ("규정·고시", federal_register), ("보도자료·업계", pages), ("정부 원문(구글 site: 검색)", gov_feeds)]:
         try:
             rows = fn(days)
         except Exception as e:
