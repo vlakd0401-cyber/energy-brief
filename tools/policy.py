@@ -38,6 +38,10 @@ def get(url, t=25):
         out = r.stdout.decode("utf-8", "ignore")
         if len(out) > 200:
             return out
+        # 결과가 0건인 정상 JSON 응답(예: 연방관보 {"count":0,"results":[]})은 짧아도 실패로 보지 않음
+        s = out.strip()
+        if s.startswith("{") and s.endswith("}") and '"error"' not in s:
+            return out
     FAILED.append(url)
     return out
 
