@@ -2,6 +2,17 @@
  {
   "date": "2026-12-29",
   "companies": [
+   "solar"
+  ],
+  "tone": "pos",
+  "intl": false,
+  "title": "[특징주] HD현대에너지솔루션, 국내외 태양광 업황 개선 기대 확산에 장중 25% 넘게 올라",
+  "source": "와이드경제",
+  "url": "https://www.widedaily.com/news/articleView.html?idxno=307028"
+ },
+ {
+  "date": "2026-12-29",
+  "companies": [
    "electric"
   ],
   "tone": "neg",
