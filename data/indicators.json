@@ -1,14 +1,14 @@
 {
- "asOf": "2026-12-30 15:10 (KST)",
+ "asOf": "2026-12-30 17:00 (KST)",
  "items": [
   {
    "group": "공통",
    "label": "원/달러",
-   "value": "1,332.8",
+   "value": "1,332.0",
    "unit": "원",
-   "change": "1.7원",
+   "change": "0.9원",
    "dir": "up",
-   "asOf": "12/30 14:56",
+   "asOf": "12/30 15:40",
    "source": "Yahoo Finance"
   },
   {
