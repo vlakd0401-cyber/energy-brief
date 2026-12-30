@@ -1,5 +1,5 @@
 {
- "asOf": "2026-12-30 07:55 (KST)",
+ "asOf": "2026-12-30 10:55 (KST)",
  "items": [
   {
    "group": "공통",
@@ -74,41 +74,41 @@
   {
    "group": "정유·화학",
    "label": "두바이",
-   "value": "83.24",
+   "value": "82.64",
    "unit": "$/bbl",
-   "change": "1.44",
-   "dir": "up",
-   "asOf": "12/28",
+   "change": "0.60",
+   "dir": "down",
+   "asOf": "12/29",
    "source": "오피넷"
   },
   {
    "group": "정유·화학",
    "label": "싱가포르 정제마진(추정)",
-   "value": "17.06",
+   "value": "18.34",
    "unit": "$/bbl",
-   "change": "1.34",
-   "dir": "down",
-   "asOf": "12/28",
+   "change": "1.28",
+   "dir": "up",
+   "asOf": "12/29",
    "source": "페트로넷 자체 계산"
   },
   {
    "group": "정유·화학",
    "label": "경유 크랙",
-   "value": "36.27",
+   "value": "36.86",
    "unit": "$/bbl",
-   "change": "2.07",
-   "dir": "down",
-   "asOf": "12/28",
+   "change": "0.59",
+   "dir": "up",
+   "asOf": "12/29",
    "source": "페트로넷 자체 계산"
   },
   {
    "group": "정유·화학",
    "label": "휘발유 크랙",
-   "value": "14.84",
+   "value": "17.20",
    "unit": "$/bbl",
-   "change": "0.20",
+   "change": "2.36",
    "dir": "up",
-   "asOf": "12/28",
+   "asOf": "12/29",
    "source": "페트로넷 자체 계산"
   },
   {
