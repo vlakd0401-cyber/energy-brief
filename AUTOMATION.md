@@ -12,6 +12,8 @@
 | 17시 | 오늘 15시 회차 이후. 장 마감 후 공시(DART) 포함 |
 | 20시 | 오늘 17시 회차 이후. 오후·저녁 기사, 유럽 오전 발표, 미국 장 시작 전 발표 포함 |
 
+예약 실행은 각 회차 20분 전(07:40·09:40·12:40·14:40·16:40·19:40)에 시작합니다. 예약 메시지에 적힌 회차 대응표가 이 표와 다르면 이 표를 따르세요(예: 09시대→10시, 12시대→13시, 16시대→17시, 19시대→20시 회차).
+
 ## 저장소 준비
 - 사이트는 GitHub 저장소 vlakd0401-cyber/energy-brief 의 main 브랜치에 푸시하면 Cloudflare가 자동으로 사이트를 다시 배포합니다. 데이터 파일만 고칩니다: data/issues.json(이슈·단신), data/coverage.json(자사 보도), data/orders.json(수주 트래커), data/capex.json(증설 트래커), data/stories.json(이슈 흐름), data/today.json(오늘의 핵심), data/calendar.json(일정), data/indicators.json(주요 지표), data/meta.json(갱신 시각). index.html은 수정하지 마세요.
 - 작업 디렉터리에 이 저장소 체크아웃이 없으면 add_repo 도구(owner "vlakd0401-cyber", repo "energy-brief", access "push")를 호출하고, 그 결과가 안내하는 대로 한 번만 clone 하세요. 이미 있으면 `git pull --rebase origin main`으로 최신화하세요.
