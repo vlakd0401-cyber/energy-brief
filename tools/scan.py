@@ -60,6 +60,9 @@ def _get(url):
     return None
 
 
+TITLES = {}  # 기사 URL → 검색 결과의 제목(발췌문 제외)
+
+
 def _links(t, out):
     for m in re.finditer(r'<a\b([^>]*)href="(https?://[^"]+)"([^>]*)>(.*?)</a>', t, re.S):
         u = html.unescape(m.group(2))
@@ -73,6 +76,8 @@ def _links(t, out):
         txt = html.unescape(re.sub(r"<[^>]+>", "", m.group(4))).strip()
         if txt:
             ALL_TEXT.append(txt)
+            if is_title:
+                TITLES[u] = re.sub(r"\s*새 창 열림$", "", txt)
         if len(txt) > len(out.get(u, "")):
             out[u] = txt
 
