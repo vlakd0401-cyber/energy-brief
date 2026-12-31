@@ -1,5 +1,16 @@
 [
  {
+  "date": "2026-12-31",
+  "companies": [
+   "electric"
+  ],
+  "tone": "pos",
+  "intl": false,
+  "title": "HD현대일렉, 신영덕풍력발전에 EPC 공급…2225억원 규모",
+  "source": "서울경제",
+  "url": "https://www.sedaily.com/article/20133104"
+ },
+ {
   "date": "2026-12-30",
   "companies": [
    "electric"
