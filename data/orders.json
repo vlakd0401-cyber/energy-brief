@@ -22,6 +22,28 @@
   "url": "https://www.1conomynews.co.kr/news/articleView.html?idxno=51822"
  },
  {
+  "date": "2026-12",
+  "company": "ls",
+  "client": "북미 빅테크 A사(비공개)",
+  "region": "미국",
+  "product": "변압기",
+  "amount": "700억원",
+  "note": "12월 체결, 정확한 날짜 미공개",
+  "source": "한국경제(보도)",
+  "url": "https://www.hankyung.com/article/2027010152791"
+ },
+ {
+  "date": "2026-12",
+  "company": "ls",
+  "client": "북미 빅테크 B사(비공개)",
+  "region": "미국",
+  "product": "저압 배전기기",
+  "amount": "600억원",
+  "note": "12월 체결, 정확한 날짜 미공개. 12월 美 신규 수주 합계 2,500억원+",
+  "source": "한국경제(보도)",
+  "url": "https://www.hankyung.com/article/2027010152791"
+ },
+ {
   "date": "2026-11-03",
   "company": "gev",
   "client": "Power Grid(인도 국영 송전사)",

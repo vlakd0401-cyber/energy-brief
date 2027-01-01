@@ -11,6 +11,17 @@
   "url": "https://news.bizwatch.co.kr/article/industry/2026/12/31/0027"
  },
  {
+  "date": "2027-01-01",
+  "companies": [
+   "electric"
+  ],
+  "tone": "pos",
+  "intl": false,
+  "title": "'AI 회의론' 일축한 K전력기기…빅테크 러브콜 지속",
+  "source": "한국경제",
+  "url": "https://www.hankyung.com/article/2027010152791"
+ },
+ {
   "date": "2026-12-31",
   "companies": [
    "electric"
