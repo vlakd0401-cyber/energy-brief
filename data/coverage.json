@@ -1,5 +1,16 @@
 [
  {
+  "date": "2027-01-01",
+  "companies": [
+   "electric"
+  ],
+  "tone": "neu",
+  "intl": false,
+  "title": "[미리 보는 2027] 주문서 꽉 찬 전력기기 3사, 새해엔 '제때 출하' 승부",
+  "source": "비즈워치",
+  "url": "https://news.bizwatch.co.kr/article/industry/2026/12/31/0027"
+ },
+ {
   "date": "2026-12-31",
   "companies": [
    "electric"
