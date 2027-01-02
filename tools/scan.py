@@ -16,6 +16,8 @@ KEYWORDS = {
                      "HD현대에너지솔루션", "HD하이드로젠", "컨비온", "HD현대 에너지"],
     "후속 팔로우업": ["최고가격제 손실보전", "최고가격제 정산", "정유 담합", "정유사 공정위", "담합 재판 정유",
                  "석유화학 사업재편", "NCC 감축"],
+    # 경쟁사 수주·투자 공시는 기사가 신년사·시황 기사에 묻혀 키워드 검색으로 안 잡힐 수 있어 dart_sweep()로 따로 확인
+    # (12/31 두산퓨얼셀 삼천리이에스 310억×3건 누락 사례)
     "경쟁사": ["효성중공업", "LS일렉트릭", "S-OIL", "한화큐셀", "두산퓨얼셀"],
     "업황·정책": ["정제마진", "변압기 수출", "변압기 관세", "태양광 FEOC", "수소발전 입찰", "청정수소 입찰", "재생에너지 계약시장",
               # 국내 송변전 인허가·특별법 이슈(12/8 동서울변환소 주민투표 부결 누락 사례)
@@ -117,6 +119,9 @@ def search(q, days, pages=1):
 
 ALL_TEXT = []  # 네이버에서 본 제목·발췌(교차 점검 비교용)
 OWN_NAMES = re.compile(r"오일뱅크|H&L어드밴스드|HD현대케미칼|HD현대일렉트릭|현대일렉트릭|HD현대에너지솔루션|HD하이드로젠|컨비온")
+# 외신·해외 업계지는 영문 사명으로만 나옴(12/30~31 TipRanks·Transformer Magazine HD현대일렉트릭 기사 누락 사례)
+OWN_EN_Q = ['"HD Hyundai Electric"', '"Hyundai Oilbank"', '"HD Hyundai Energy Solutions"', '"HD Hyundai Hydrogen"', '"HD Hyundai Chemical"', '"H&L Advanced"']
+OWN_EN = re.compile(r"HD Hyundai Electric|Hyundai Electric|Oilbank|HD Hyundai Energy Solutions?|HD Hyundai Hydrogen|HD Hyundai Chemical|H&L Advanced|HD Hyundai", re.I)
 
 
 def _bigrams(x):
@@ -189,6 +194,18 @@ def crosscheck(days):
             found[core] = (src or "", link, when_)
             time.sleep(0.3)
         time.sleep(1)
+    # 외신 자사 언급: 영어 구글 뉴스(해외 매체 우선 수집 대상, AUTOMATION.md 4-2)
+    intl = {}
+    for q in OWN_EN_Q:
+        for title, link, src, w in _rss("https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=" + urllib.parse.quote(q) + f"%20when:{when}d", since):
+            core = re.sub(r"\s+-\s+[^-]+$", "", title)
+            if OWN_EN.search(core) and core not in intl:
+                intl[core] = (src, link, w)
+        time.sleep(1)
+    print(f"\n=== 외신 자사 언급(영문 구글 뉴스, {len(intl)}건) ===")
+    print("    ※ 국내 매체 영문판(Korea Herald·Businesskorea 등)은 intl: false")
+    for core, (src, link, w) in list(intl.items())[:25]:
+        print(f"    [{w}] {core[:100]} ({src or '매체 미상'})\n      {link}")
     # 외신 정책 헤드라인: 영어 구글 뉴스에서 정책·규제 단어가 든 제목만(국문 기사보다 하루 빠른 경우가 많음)
     en = {}
     EN_Q = ["Department of Energy grid equipment", "transformer import ban", "bulk-power system", "grid equipment foreign",
@@ -209,6 +226,33 @@ def crosscheck(days):
     rows = sorted(found.items(), key=lambda r: 0 if PRIORITY.search(r[0]) else 1)
     for core, (src, link, when_) in rows[:25]:
         print(f"    [{when_}] {core[:90]} ({src or '매체 미상'})\n      {link}")
+
+
+DART_CORPS = ["에이치디현대오일뱅크", "HD현대일렉트릭", "HD현대에너지솔루션", "효성중공업", "엘에스일렉트릭", "두산퓨얼셀",
+              "S-Oil", "한화솔루션", "SK이노베이션", "롯데케미칼"]
+DART_KEY = re.compile(r"공급계약|신규시설|시설투자|타법인주식|합병|분할|양수|양도|유상증자|소송|영업정지|잠정|신용|생산중단|과징금|자율공시")
+
+
+def dart_sweep(days):
+    """자사·경쟁사 DART 주요 공시(수주·투자·소송·잠정실적). 이미 실린 rcpNo는 제외."""
+    try:
+        import dart
+    except Exception as e:
+        print(f"\n=== DART 공시: 모듈 불러오기 실패({e}) ===")
+        return
+    start = (datetime.date.today() - datetime.timedelta(days=days + 1)).strftime("%Y%m%d")
+    known = " ".join((ROOT / "data" / f).read_text() for f in ("issues.json", "coverage.json", "orders.json", "capex.json") if (ROOT / "data" / f).exists())
+    print(f"\n=== DART 주요 공시(자사·경쟁사, {start}~) ===")
+    for corp in DART_CORPS:
+        try:
+            rows = dart._list(corp, "", start)
+        except Exception:
+            print(f"- [{corp}] 조회 실패")
+            continue
+        for rcp, line in rows:
+            if DART_KEY.search(line) and rcp not in known:
+                print(f"    {line[:100]}\n      https://dart.fss.or.kr/dsaf001/main.do?rcpNo={rcp}")
+        time.sleep(0.5)
 
 
 def main():
@@ -242,6 +286,7 @@ def main():
             for u, x in (rows if own else rows[:6]):
                 printed.add(u)
                 print(f"    {x[:90]}\n      {u}")
+    dart_sweep(days)
     if "--no-cross" not in sys.argv:
         crosscheck(days)
 

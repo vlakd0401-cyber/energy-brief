@@ -25,7 +25,7 @@ EN = r"transformer|switchgear|electrical steel|\bgrid\b|transmission|permitting|
 KO = r"석유|정유|최고가격|유가|전력|변압기|송전|전력망|수소|연료전지|태양광|재생에너지|석유화학|나프타|관세|통상|에너지|발전|데이터센터|ESS"
 EN_RE, KO_RE = re.compile(EN, re.I), re.compile(KO)
 # 백악관 법안 서명·팩트시트는 법안명에 에너지 단어가 없을 수 있음(예: BAAJA 서명 팩트시트)
-WH_RE = re.compile(EN + r"|Signed into Law|Signs .* (Act|Law)|Affordab|Permit|Tariff|Proclamation|Trade", re.I)
+WH_RE = re.compile(EN + r"|Signed into Law|Signs .* (Act|Law)|Affordab|Permit|Tariff|Proclamation|Trade|Imports?|Copper|Steel|Aluminum", re.I)
 
 
 FAILED = []  # 이번 실행에서 비어 돌아온 페이지(조용한 실패를 드러내기 위해 끝에 출력)
@@ -165,7 +165,8 @@ PAGES = [
     ("하원 세입위(조세)", "https://waysandmeans.house.gov/news/", EN_RE),
     ("하원 에너지상무위", "https://energycommerce.house.gov/news/", EN_RE),
     ("상원 재무위", "https://www.finance.senate.gov/chairmans-news", EN_RE),
-    ("백악관 대통령 조치", "https://www.whitehouse.gov/presidential-actions/", EN_RE),
+    # 232조 포고문 제목은 'Adjust Imports of Copper'처럼 에너지 단어가 없어 WH_RE로 거름(12/31 구리 관세 사례)
+    ("백악관 대통령 조치", "https://www.whitehouse.gov/presidential-actions/", WH_RE),
     ("백악관 팩트시트", "https://www.whitehouse.gov/fact-sheets/", WH_RE),
     ("백악관 법안 서명", "https://www.whitehouse.gov/briefings-statements/", WH_RE),
     ("USTR 보도자료", "https://ustr.gov/about-us/policy-offices/press-office/press-releases", EN_RE),
@@ -209,7 +210,12 @@ def pages(_days):
 # 12/23 美 에너지부 BPS 규제안은 이 경로로 12/22 07:15(KST)에 보였음(블룸버그 보도보다 하루 이상 앞섬).
 GOV_FEEDS = [
     # (라벨, 검색어, 언어)
+    # korea.kr은 전 부처 글이 하루 100건 넘게 올라와 site:korea.kr 한 번으로는 에너지 보도자료가 결과 한도 밖으로 밀림
+    # (12/27 석탄발전 로드맵·12/29 분산특구·원전 차액계약 등 seen 기록 없음) → 주제어로 나눠 검색
     ("정책브리핑(정부 보도자료)", "site:korea.kr", "ko"),
+    ("정책브리핑 · 전력·재생", "site:korea.kr 전력 OR 재생에너지 OR 전력망 OR 발전소 OR 발전사업", "ko"),
+    ("정책브리핑 · 석유·화학", "site:korea.kr 석유 OR 최고가격 OR 석유화학 OR 나프타", "ko"),
+    ("정책브리핑 · 수소·통상", "site:korea.kr 수소 OR 통상 OR 태양광 OR 관세 부과", "ko"),
     ("산업통상부", "site:motir.go.kr OR site:motie.go.kr", "ko"),
     ("기후에너지환경부", "site:mcee.go.kr OR site:me.go.kr", "ko"),
     ("기획재정부", "site:moef.go.kr", "ko"),
@@ -225,6 +231,8 @@ GOV_FEEDS = [
     ("美 재무부·IRS", "site:treasury.gov OR site:irs.gov", "en"),
     ("美 EPA", "site:epa.gov", "en"),
     ("美 관세국경보호청(CBP)", "site:cbp.gov", "en"),
+    # EU 집행위 의견수렴·규정 초안(12/22 그린수소 위임규정 개정 초안을 12/28 기사로야 잡은 사례)
+    ("EU 집행위(에너지)", "site:energy.ec.europa.eu OR site:ec.europa.eu/commission/presscorner", "en"),
 ]
 GOV_NOISE = re.compile(r"Site Details|교육시스템|사이버지점|요금조회|채용|합격자|면접|기간제|입찰공고|모집공고|용역|예방정비계획|에너지대전|인사|부고|Careers?|Job|Webinar Registration|Privacy|Accessibility|Financial Statements|Lifespan|Small Business Research", re.I)
 # 정부 사이트는 거의 모든 글에 energy가 들어가므로 영문은 더 좁은 정책 단어로 거름
